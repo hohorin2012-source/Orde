@@ -1,0 +1,338 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <script src="sound.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Игры на память | Выбор режима</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+    <style>
+        * {
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: url('office_background.png') no-repeat center center fixed;
+            background-size: cover;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Press Start 2P', 'VT323', monospace;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 30px;
+            padding: 20px;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .game-panel {
+            background: rgb(249, 242, 226);
+            border-radius: 20px;
+            padding: 30px 25px 40px;
+            text-align: center;
+            box-shadow: 8px 8px 0 rgba(0,0,0,0.2), inset 0 0 0 3px #fff9e8;
+            border: 2px solid #8b6940;
+            position: relative;
+            overflow: hidden;
+        }
+
+            /* Пиксельные облачка и узоры на панели */
+            .game-panel .cloud-left {
+                position: absolute;
+                top: 10px;
+                left: 10px;
+                width: 70px;
+                height: 50px;
+                opacity: 0.35;
+                pointer-events: none;
+                z-index: 0;
+                background-image: radial-gradient(circle at 10px 10px, rgba(80, 60, 40, 0.5) 0px, rgba(80, 60, 40, 0.5) 4px, transparent 4px), radial-gradient(circle at 22px 15px, rgba(80, 60, 40, 0.4) 0px, rgba(80, 60, 40, 0.4) 4px, transparent 4px), radial-gradient(circle at 35px 8px, rgba(80, 60, 40, 0.45) 0px, rgba(80, 60, 40, 0.45) 4px, transparent 4px), radial-gradient(circle at 48px 18px, rgba(80, 60, 40, 0.35) 0px, rgba(80, 60, 40, 0.35) 4px, transparent 4px), radial-gradient(circle at 60px 12px, rgba(80, 60, 40, 0.4) 0px, rgba(80, 60, 40, 0.4) 4px, transparent 4px);
+                background-size: 100% 100%;
+            }
+
+            .game-panel .cloud-right {
+                position: absolute;
+                top: 15px;
+                right: 15px;
+                width: 80px;
+                height: 55px;
+                opacity: 0.3;
+                pointer-events: none;
+                z-index: 0;
+                background-image: radial-gradient(circle at 10px 12px, rgba(70, 50, 35, 0.45) 0px, rgba(70, 50, 35, 0.45) 4px, transparent 4px), radial-gradient(circle at 25px 8px, rgba(70, 50, 35, 0.5) 0px, rgba(70, 50, 35, 0.5) 4px, transparent 4px), radial-gradient(circle at 40px 18px, rgba(70, 50, 35, 0.4) 0px, rgba(70, 50, 35, 0.4) 4px, transparent 4px), radial-gradient(circle at 55px 10px, rgba(70, 50, 35, 0.45) 0px, rgba(70, 50, 35, 0.45) 4px, transparent 4px), radial-gradient(circle at 68px 22px, rgba(70, 50, 35, 0.35) 0px, rgba(70, 50, 35, 0.35) 4px, transparent 4px);
+                background-size: 100% 100%;
+            }
+
+            /* Пиксельные уголки */
+            .game-panel .pixel-corner-tl {
+                position: absolute;
+                top: 15px;
+                left: 15px;
+                width: 40px;
+                height: 40px;
+                pointer-events: none;
+                z-index: 0;
+                background-image: radial-gradient(circle at 3px 3px, rgba(90, 65, 45, 0.5) 0px, rgba(90, 65, 45, 0.5) 3px, transparent 3px), radial-gradient(circle at 15px 3px, rgba(90, 65, 45, 0.4) 0px, rgba(90, 65, 45, 0.4) 3px, transparent 3px), radial-gradient(circle at 27px 3px, rgba(90, 65, 45, 0.35) 0px, rgba(90, 65, 45, 0.35) 3px, transparent 3px), radial-gradient(circle at 3px 15px, rgba(90, 65, 45, 0.4) 0px, rgba(90, 65, 45, 0.4) 3px, transparent 3px), radial-gradient(circle at 3px 27px, rgba(90, 65, 45, 0.35) 0px, rgba(90, 65, 45, 0.35) 3px, transparent 3px);
+                background-size: 100% 100%;
+            }
+
+            .game-panel .pixel-corner-tr {
+                position: absolute;
+                top: 15px;
+                right: 15px;
+                width: 40px;
+                height: 40px;
+                pointer-events: none;
+                z-index: 0;
+                background-image: radial-gradient(circle at 36px 3px, rgba(90, 65, 45, 0.5) 0px, rgba(90, 65, 45, 0.5) 3px, transparent 3px), radial-gradient(circle at 24px 3px, rgba(90, 65, 45, 0.4) 0px, rgba(90, 65, 45, 0.4) 3px, transparent 3px), radial-gradient(circle at 12px 3px, rgba(90, 65, 45, 0.35) 0px, rgba(90, 65, 45, 0.35) 3px, transparent 3px), radial-gradient(circle at 36px 15px, rgba(90, 65, 45, 0.4) 0px, rgba(90, 65, 45, 0.4) 3px, transparent 3px), radial-gradient(circle at 36px 27px, rgba(90, 65, 45, 0.35) 0px, rgba(90, 65, 45, 0.35) 3px, transparent 3px);
+                background-size: 100% 100%;
+            }
+
+            .game-panel .pixel-corner-bl {
+                position: absolute;
+                bottom: 15px;
+                left: 15px;
+                width: 40px;
+                height: 40px;
+                pointer-events: none;
+                z-index: 0;
+                background-image: radial-gradient(circle at 3px 36px, rgba(90, 65, 45, 0.5) 0px, rgba(90, 65, 45, 0.5) 3px, transparent 3px), radial-gradient(circle at 15px 36px, rgba(90, 65, 45, 0.4) 0px, rgba(90, 65, 45, 0.4) 3px, transparent 3px), radial-gradient(circle at 27px 36px, rgba(90, 65, 45, 0.35) 0px, rgba(90, 65, 45, 0.35) 3px, transparent 3px), radial-gradient(circle at 3px 24px, rgba(90, 65, 45, 0.4) 0px, rgba(90, 65, 45, 0.4) 3px, transparent 3px), radial-gradient(circle at 3px 12px, rgba(90, 65, 45, 0.35) 0px, rgba(90, 65, 45, 0.35) 3px, transparent 3px);
+                background-size: 100% 100%;
+            }
+
+            .game-panel .pixel-corner-br {
+                position: absolute;
+                bottom: 15px;
+                right: 15px;
+                width: 40px;
+                height: 40px;
+                pointer-events: none;
+                z-index: 0;
+                background-image: radial-gradient(circle at 36px 36px, rgba(90, 65, 45, 0.5) 0px, rgba(90, 65, 45, 0.5) 3px, transparent 3px), radial-gradient(circle at 24px 36px, rgba(90, 65, 45, 0.4) 0px, rgba(90, 65, 45, 0.4) 3px, transparent 3px), radial-gradient(circle at 12px 36px, rgba(90, 65, 45, 0.35) 0px, rgba(90, 65, 45, 0.35) 3px, transparent 3px), radial-gradient(circle at 36px 24px, rgba(90, 65, 45, 0.4) 0px, rgba(90, 65, 45, 0.4) 3px, transparent 3px), radial-gradient(circle at 36px 12px, rgba(90, 65, 45, 0.35) 0px, rgba(90, 65, 45, 0.35) 3px, transparent 3px);
+                background-size: 100% 100%;
+            }
+
+            /* Разбросанные пиксельные точки */
+            .game-panel .pixel-dots {
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                pointer-events: none;
+                z-index: 0;
+                background-image: radial-gradient(circle at 15% 25%, rgba(70, 50, 35, 0.15) 0px, rgba(70, 50, 35, 0.15) 2px, transparent 2px), radial-gradient(circle at 35% 45%, rgba(70, 50, 35, 0.12) 0px, rgba(70, 50, 35, 0.12) 2px, transparent 2px), radial-gradient(circle at 55% 15%, rgba(70, 50, 35, 0.18) 0px, rgba(70, 50, 35, 0.18) 2px, transparent 2px), radial-gradient(circle at 75% 35%, rgba(70, 50, 35, 0.1) 0px, rgba(70, 50, 35, 0.1) 2px, transparent 2px), radial-gradient(circle at 85% 65%, rgba(70, 50, 35, 0.14) 0px, rgba(70, 50, 35, 0.14) 2px, transparent 2px), radial-gradient(circle at 25% 75%, rgba(70, 50, 35, 0.11) 0px, rgba(70, 50, 35, 0.11) 2px, transparent 2px), radial-gradient(circle at 65% 85%, rgba(70, 50, 35, 0.16) 0px, rgba(70, 50, 35, 0.16) 2px, transparent 2px), radial-gradient(circle at 45% 65%, rgba(70, 50, 35, 0.13) 0px, rgba(70, 50, 35, 0.13) 2px, transparent 2px), radial-gradient(circle at 8% 55%, rgba(70, 50, 35, 0.15) 0px, rgba(70, 50, 35, 0.15) 2px, transparent 2px), radial-gradient(circle at 92% 22%, rgba(70, 50, 35, 0.12) 0px, rgba(70, 50, 35, 0.12) 2px, transparent 2px), radial-gradient(circle at 48% 88%, rgba(70, 50, 35, 0.17) 0px, rgba(70, 50, 35, 0.17) 2px, transparent 2px), radial-gradient(circle at 78% 12%, rgba(70, 50, 35, 0.1) 0px, rgba(70, 50, 35, 0.1) 2px, transparent 2px), radial-gradient(circle at 18% 48%, rgba(70, 50, 35, 0.13) 0px, rgba(70, 50, 35, 0.13) 2px, transparent 2px), radial-gradient(circle at 62% 58%, rgba(70, 50, 35, 0.14) 0px, rgba(70, 50, 35, 0.14) 2px, transparent 2px), radial-gradient(circle at 38% 32%, rgba(70, 50, 35, 0.11) 0px, rgba(70, 50, 35, 0.11) 2px, transparent 2px);
+                background-size: 100% 100%;
+            }
+
+        /* Все содержимое поверх узоров */
+        .game-logo,
+        .menu-title,
+        .menu-buttons,
+        .menu-footer {
+            position: relative;
+            z-index: 2;
+        }
+
+        .game-logo {
+            max-width: 40%;
+            height: auto;
+            display: block;
+            margin: 0 auto 20px auto;
+            image-rendering: pixelated;
+        }
+
+        .menu-title {
+            font-size: 1rem;
+            color: #2c5a2e;
+            text-shadow: 1px 3px 0 #d4c9a3;
+            margin-bottom: 30px;
+            letter-spacing: 2px;
+            font-family: 'Press Start 2P', monospace;
+        }
+
+        .menu-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .menu-btn {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.8rem;
+            padding: 12px 25px;
+            border-radius: 12px;
+            cursor: pointer;
+            border: none;
+            font-weight: bold;
+            transition: 0.05s linear;
+            width: 80%;
+            max-width: 280px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+            .menu-btn.order {
+                background: #2d5e2c;
+                color: white;
+                box-shadow: 5px 5px 0 #143010;
+            }
+
+                .menu-btn.order:active {
+                    transform: translate(2px, 2px);
+                    box-shadow: 3px 3px 0 #143010;
+                }
+
+            .menu-btn.memory {
+                background: #8b5e3c;
+                color: white;
+                box-shadow: 5px 5px 0 #5a3a22;
+            }
+
+                .menu-btn.memory:active {
+                    transform: translate(2px, 2px);
+                    box-shadow: 3px 3px 0 #5a3a22;
+                }
+
+        .menu-footer {
+            margin-top: 30px;
+            font-size: 0.5rem;
+            color: #8b6940;
+            font-family: 'Press Start 2P', monospace;
+        }
+
+        #enableAudioBtn {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            z-index: 9999;
+            background: #ff6600;
+            padding: 8px 16px;
+            border-radius: 10px;
+            display: none;
+            font-size: 0.6rem;
+            box-shadow: 4px 4px 0 #cc5500;
+            font-family: 'Press Start 2P', monospace;
+            cursor: pointer;
+            border: none;
+            color: white;
+        }
+
+            #enableAudioBtn:active {
+                transform: translate(2px, 2px);
+                box-shadow: 2px 2px 0 #cc5500;
+            }
+
+        @media (max-width: 550px) {
+            .game-panel {
+                padding: 20px 15px 30px;
+            }
+
+            .menu-btn {
+                font-size: 0.6rem;
+                padding: 10px 20px;
+            }
+
+            .menu-title {
+                font-size: 0.7rem;
+            }
+
+            .game-logo {
+                max-width: 60%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button id="enableAudioBtn">🔊 Включить звук</button>
+
+    <div class="game-container">
+        <div class="game-panel">
+            <!-- Пиксельные облачка и узоры -->
+            <div class="cloud-left"></div>
+            <div class="cloud-right"></div>
+            <div class="pixel-corner-tl"></div>
+            <div class="pixel-corner-tr"></div>
+            <div class="pixel-corner-bl"></div>
+            <div class="pixel-corner-br"></div>
+            <div class="pixel-dots"></div>
+
+            <img src="logo.png" alt="Логотип игр" class="game-logo">
+            <div class="menu-title">🎮 ВЫБЕРИ ИГРУ 🎮</div>
+            <div class="menu-buttons">
+                <a href="order.html" class="menu-btn order">🔢 ПОРЯДОК</a>
+                <a href="memory.html" class="menu-btn memory">🎴 МЕМОРИ</a>
+            </div>
+            <div class="menu-footer">▼ нажми на кнопку ▼</div>
+        </div>
+    </div>
+
+    <script>
+        let audioContext = null;
+        let soundsEnabled = false;
+        const enableAudioBtn = document.getElementById('enableAudioBtn');
+
+        function initAudio() {
+            if (audioContext) return;
+            try {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                soundsEnabled = true;
+                enableAudioBtn.style.display = 'none';
+            } catch (e) { }
+        }
+
+        function playTone(freq, dur, vol = 0.3, type = 'sine') {
+            if (!soundsEnabled || !audioContext) return;
+            try {
+                const now = audioContext.currentTime;
+                const osc = audioContext.createOscillator();
+                const gain = audioContext.createGain();
+                osc.connect(gain);
+                gain.connect(audioContext.destination);
+                osc.frequency.value = freq;
+                osc.type = type;
+                gain.gain.value = vol;
+                osc.start(now);
+                gain.gain.exponentialRampToValueAtTime(0.00001, now + dur);
+                osc.stop(now + dur);
+            } catch (e) { }
+        }
+
+        function playClickSound() {
+            playTone(600, 0.08, 0.15, 'sine');
+        }
+
+        enableAudioBtn.addEventListener('click', () => {
+            initAudio();
+            enableAudioBtn.style.display = 'none';
+        });
+
+        const menuBtns = document.querySelectorAll('.menu-btn');
+        menuBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                if (!soundsEnabled) {
+                    e.preventDefault();
+                    initAudio();
+                    setTimeout(() => {
+                        window.location.href = btn.getAttribute('href');
+                    }, 100);
+                } else {
+                    playClickSound();
+                }
+            });
+        });
+    </script>
+    
+</body>
+</html>

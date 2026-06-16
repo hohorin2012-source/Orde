@@ -1,0 +1,1775 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <script src="sound.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>МЕМОРИ | Найди пару</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+    <style>
+        * {
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: url('office_background.png') no-repeat center center fixed;
+            background-size: cover;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Press Start 2P', 'VT323', monospace;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 30px;
+            padding: 20px;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .game-panel {
+            background: rgb(249, 242, 226);
+            border-radius: 20px;
+            padding: 20px 20px 30px;
+            text-align: center;
+            box-shadow: 8px 8px 0 rgba(0,0,0,0.2), inset 0 0 0 3px #fff9e8;
+            border: 2px solid #8b6940;
+            position: relative;
+            overflow: hidden;
+        }
+
+            /* ===== ПИКСЕЛЬНЫЕ ОБЛАЧКА И УЗОРЫ ===== */
+            .game-panel .cloud-left {
+                position: absolute;
+                top: 10px;
+                left: 10px;
+                width: 70px;
+                height: 50px;
+                opacity: 0.35;
+                pointer-events: none;
+                z-index: 0;
+                background-image: radial-gradient(circle at 10px 10px, rgba(80, 60, 40, 0.5) 0px, rgba(80, 60, 40, 0.5) 4px, transparent 4px), radial-gradient(circle at 22px 15px, rgba(80, 60, 40, 0.4) 0px, rgba(80, 60, 40, 0.4) 4px, transparent 4px), radial-gradient(circle at 35px 8px, rgba(80, 60, 40, 0.45) 0px, rgba(80, 60, 40, 0.45) 4px, transparent 4px), radial-gradient(circle at 48px 18px, rgba(80, 60, 40, 0.35) 0px, rgba(80, 60, 40, 0.35) 4px, transparent 4px), radial-gradient(circle at 60px 12px, rgba(80, 60, 40, 0.4) 0px, rgba(80, 60, 40, 0.4) 4px, transparent 4px);
+                background-size: 100% 100%;
+            }
+
+            .game-panel .cloud-right {
+                position: absolute;
+                top: 15px;
+                right: 15px;
+                width: 80px;
+                height: 55px;
+                opacity: 0.3;
+                pointer-events: none;
+                z-index: 0;
+                background-image: radial-gradient(circle at 10px 12px, rgba(70, 50, 35, 0.45) 0px, rgba(70, 50, 35, 0.45) 4px, transparent 4px), radial-gradient(circle at 25px 8px, rgba(70, 50, 35, 0.5) 0px, rgba(70, 50, 35, 0.5) 4px, transparent 4px), radial-gradient(circle at 40px 18px, rgba(70, 50, 35, 0.4) 0px, rgba(70, 50, 35, 0.4) 4px, transparent 4px), radial-gradient(circle at 55px 10px, rgba(70, 50, 35, 0.45) 0px, rgba(70, 50, 35, 0.45) 4px, transparent 4px), radial-gradient(circle at 68px 22px, rgba(70, 50, 35, 0.35) 0px, rgba(70, 50, 35, 0.35) 4px, transparent 4px);
+                background-size: 100% 100%;
+            }
+
+            .game-panel .pixel-corner-tl {
+                position: absolute;
+                top: 15px;
+                left: 15px;
+                width: 40px;
+                height: 40px;
+                pointer-events: none;
+                z-index: 0;
+                background-image: radial-gradient(circle at 3px 3px, rgba(90, 65, 45, 0.5) 0px, rgba(90, 65, 45, 0.5) 3px, transparent 3px), radial-gradient(circle at 15px 3px, rgba(90, 65, 45, 0.4) 0px, rgba(90, 65, 45, 0.4) 3px, transparent 3px), radial-gradient(circle at 27px 3px, rgba(90, 65, 45, 0.35) 0px, rgba(90, 65, 45, 0.35) 3px, transparent 3px), radial-gradient(circle at 3px 15px, rgba(90, 65, 45, 0.4) 0px, rgba(90, 65, 45, 0.4) 3px, transparent 3px), radial-gradient(circle at 3px 27px, rgba(90, 65, 45, 0.35) 0px, rgba(90, 65, 45, 0.35) 3px, transparent 3px);
+                background-size: 100% 100%;
+            }
+
+            .game-panel .pixel-corner-tr {
+                position: absolute;
+                top: 15px;
+                right: 15px;
+                width: 40px;
+                height: 40px;
+                pointer-events: none;
+                z-index: 0;
+                background-image: radial-gradient(circle at 36px 3px, rgba(90, 65, 45, 0.5) 0px, rgba(90, 65, 45, 0.5) 3px, transparent 3px), radial-gradient(circle at 24px 3px, rgba(90, 65, 45, 0.4) 0px, rgba(90, 65, 45, 0.4) 3px, transparent 3px), radial-gradient(circle at 12px 3px, rgba(90, 65, 45, 0.35) 0px, rgba(90, 65, 45, 0.35) 3px, transparent 3px), radial-gradient(circle at 36px 15px, rgba(90, 65, 45, 0.4) 0px, rgba(90, 65, 45, 0.4) 3px, transparent 3px), radial-gradient(circle at 36px 27px, rgba(90, 65, 45, 0.35) 0px, rgba(90, 65, 45, 0.35) 3px, transparent 3px);
+                background-size: 100% 100%;
+            }
+
+            .game-panel .pixel-corner-bl {
+                position: absolute;
+                bottom: 15px;
+                left: 15px;
+                width: 40px;
+                height: 40px;
+                pointer-events: none;
+                z-index: 0;
+                background-image: radial-gradient(circle at 3px 36px, rgba(90, 65, 45, 0.5) 0px, rgba(90, 65, 45, 0.5) 3px, transparent 3px), radial-gradient(circle at 15px 36px, rgba(90, 65, 45, 0.4) 0px, rgba(90, 65, 45, 0.4) 3px, transparent 3px), radial-gradient(circle at 27px 36px, rgba(90, 65, 45, 0.35) 0px, rgba(90, 65, 45, 0.35) 3px, transparent 3px), radial-gradient(circle at 3px 24px, rgba(90, 65, 45, 0.4) 0px, rgba(90, 65, 45, 0.4) 3px, transparent 3px), radial-gradient(circle at 3px 12px, rgba(90, 65, 45, 0.35) 0px, rgba(90, 65, 45, 0.35) 3px, transparent 3px);
+                background-size: 100% 100%;
+            }
+
+            .game-panel .pixel-corner-br {
+                position: absolute;
+                bottom: 15px;
+                right: 15px;
+                width: 40px;
+                height: 40px;
+                pointer-events: none;
+                z-index: 0;
+                background-image: radial-gradient(circle at 36px 36px, rgba(90, 65, 45, 0.5) 0px, rgba(90, 65, 45, 0.5) 3px, transparent 3px), radial-gradient(circle at 24px 36px, rgba(90, 65, 45, 0.4) 0px, rgba(90, 65, 45, 0.4) 3px, transparent 3px), radial-gradient(circle at 12px 36px, rgba(90, 65, 45, 0.35) 0px, rgba(90, 65, 45, 0.35) 3px, transparent 3px), radial-gradient(circle at 36px 24px, rgba(90, 65, 45, 0.4) 0px, rgba(90, 65, 45, 0.4) 3px, transparent 3px), radial-gradient(circle at 36px 12px, rgba(90, 65, 45, 0.35) 0px, rgba(90, 65, 45, 0.35) 3px, transparent 3px);
+                background-size: 100% 100%;
+            }
+
+            .game-panel .pixel-dots {
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                pointer-events: none;
+                z-index: 0;
+                background-image: radial-gradient(circle at 15% 25%, rgba(70, 50, 35, 0.15) 0px, rgba(70, 50, 35, 0.15) 2px, transparent 2px), radial-gradient(circle at 35% 45%, rgba(70, 50, 35, 0.12) 0px, rgba(70, 50, 35, 0.12) 2px, transparent 2px), radial-gradient(circle at 55% 15%, rgba(70, 50, 35, 0.18) 0px, rgba(70, 50, 35, 0.18) 2px, transparent 2px), radial-gradient(circle at 75% 35%, rgba(70, 50, 35, 0.1) 0px, rgba(70, 50, 35, 0.1) 2px, transparent 2px), radial-gradient(circle at 85% 65%, rgba(70, 50, 35, 0.14) 0px, rgba(70, 50, 35, 0.14) 2px, transparent 2px), radial-gradient(circle at 25% 75%, rgba(70, 50, 35, 0.11) 0px, rgba(70, 50, 35, 0.11) 2px, transparent 2px), radial-gradient(circle at 65% 85%, rgba(70, 50, 35, 0.16) 0px, rgba(70, 50, 35, 0.16) 2px, transparent 2px), radial-gradient(circle at 45% 65%, rgba(70, 50, 35, 0.13) 0px, rgba(70, 50, 35, 0.13) 2px, transparent 2px), radial-gradient(circle at 8% 55%, rgba(70, 50, 35, 0.15) 0px, rgba(70, 50, 35, 0.15) 2px, transparent 2px), radial-gradient(circle at 92% 22%, rgba(70, 50, 35, 0.12) 0px, rgba(70, 50, 35, 0.12) 2px, transparent 2px), radial-gradient(circle at 48% 88%, rgba(70, 50, 35, 0.17) 0px, rgba(70, 50, 35, 0.17) 2px, transparent 2px), radial-gradient(circle at 78% 12%, rgba(70, 50, 35, 0.1) 0px, rgba(70, 50, 35, 0.1) 2px, transparent 2px), radial-gradient(circle at 18% 48%, rgba(70, 50, 35, 0.13) 0px, rgba(70, 50, 35, 0.13) 2px, transparent 2px), radial-gradient(circle at 62% 58%, rgba(70, 50, 35, 0.14) 0px, rgba(70, 50, 35, 0.14) 2px, transparent 2px), radial-gradient(circle at 38% 32%, rgba(70, 50, 35, 0.11) 0px, rgba(70, 50, 35, 0.11) 2px, transparent 2px);
+                background-size: 100% 100%;
+            }
+
+        /* Все содержимое поверх узоров */
+        .game-logo,
+        .setup-screen,
+        .game-screen,
+        .menu-link,
+        .stats,
+        .memory-grid,
+        .message-area,
+        .game-screen > div:last-child {
+            position: relative;
+            z-index: 2;
+        }
+
+        .game-logo {
+            max-width: 15%;
+            height: auto;
+            display: block;
+            margin: 0 auto 15px auto;
+            image-rendering: pixelated;
+        }
+
+        .setup-screen {
+            display: block;
+        }
+
+            .setup-screen.hidden {
+                display: none;
+            }
+
+        .game-screen {
+            display: none;
+        }
+
+            .game-screen.active {
+                display: block;
+            }
+
+        .settings-panel {
+            background: rgba(232, 221, 192, 0.9);
+            border-radius: 30px;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            margin-top: 10px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .settings-title {
+            font-size: 0.85rem;
+            color: #5a3e1b;
+            font-weight: bold;
+            margin-bottom: 12px;
+            font-family: 'Press Start 2P', monospace;
+        }
+
+        .apply-btn {
+            background: #c9aa5f;
+            box-shadow: 0 4px 0 #8b6940;
+            margin-top: 10px;
+            padding: 12px 35px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            border: none;
+            color: white;
+            font-weight: bold;
+            border-radius: 40px;
+            font-family: 'Press Start 2P', monospace;
+        }
+
+            .apply-btn:active {
+                transform: translateY(2px);
+                box-shadow: 0 1px 0 #8b6940;
+            }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            background: rgba(224, 214, 189, 0.9);
+            padding: 10px 25px;
+            border-radius: 100px;
+            margin-bottom: 20px;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+            .stats div {
+                background: #2c2b26;
+                color: #ffeaac;
+                padding: 6px 18px;
+                border-radius: 20px;
+                font-size: 0.65rem;
+                font-family: 'Press Start 2P', monospace;
+            }
+
+            .stats span {
+                color: #f9c449;
+                font-size: 0.9rem;
+                margin-left: 8px;
+            }
+
+        .timer {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.65rem;
+            letter-spacing: 2px;
+        }
+
+        .memory-grid {
+            display: grid;
+            gap: 12px;
+            justify-content: center;
+            margin: 20px auto;
+            padding: 20px;
+            background: rgba(0,0,0,0.03);
+            border-radius: 30px;
+        }
+
+        .memory-card {
+            width: 85px;
+            height: 85px;
+            perspective: 600px;
+            cursor: pointer;
+        }
+
+            .memory-card .card-inner {
+                position: relative;
+                width: 100%;
+                height: 100%;
+                transition: transform 0.25s;
+                transform-style: preserve-3d;
+                border-radius: 14px;
+                box-shadow: 0 8px 12px rgba(0,0,0,0.3);
+            }
+
+            .memory-card.flipped .card-inner {
+                transform: rotateY(180deg);
+            }
+
+            .memory-card .card-front, .memory-card .card-back {
+                position: absolute;
+                width: 100%;
+                height: 100%;
+                backface-visibility: hidden;
+                border-radius: 14px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 2.5rem;
+            }
+
+            .memory-card .card-front {
+                background: repeating-linear-gradient(45deg, #3b2b1f, #3b2b1f 12px, #5e3e28 12px, #5e3e28 24px);
+                border: 2px solid #c9aa5f;
+                transform: rotateY(0deg);
+                color: #edcfa9;
+                font-size: 1rem;
+                font-family: 'Press Start 2P', monospace;
+            }
+
+                /* ===== РУБАШКИ КАРТ ===== */
+                .memory-card .card-front.classic {
+                    background: repeating-linear-gradient(45deg, #3b2b1f, #3b2b1f 12px, #5e3e28 12px, #5e3e28 24px);
+                }
+
+                .memory-card .card-front.blue {
+                    background: repeating-linear-gradient(45deg, #1a2a5e, #1a2a5e 12px, #2a4a7e 12px, #2a4a7e 24px);
+                }
+
+                .memory-card .card-front.red {
+                    background: repeating-linear-gradient(45deg, #5e1a1a, #5e1a1a 12px, #7e2a2a 12px, #7e2a2a 24px);
+                }
+
+                .memory-card .card-front.star {
+                    background: #2d2d2d;
+                    background-image: radial-gradient(circle at 20% 30%, #ffd700 2px, transparent 2px), radial-gradient(circle at 70% 60%, #ffd700 2px, transparent 2px), radial-gradient(circle at 40% 80%, #ffd700 2px, transparent 2px), radial-gradient(circle at 80% 20%, #ffd700 2px, transparent 2px), repeating-linear-gradient(45deg, #3a3a3a, #3a3a3a 8px, #4a4a4a 8px, #4a4a4a 16px);
+                }
+
+                .memory-card .card-front.green {
+                    background: repeating-linear-gradient(45deg, #1a3a1a, #1a3a1a 12px, #2a5a2a 12px, #2a5a2a 24px);
+                }
+
+            .memory-card .card-back {
+                background: #fffcf0;
+                transform: rotateY(180deg);
+                border: 2px solid #dbbb7c;
+                box-shadow: inset 0 0 0 3px #fff3cf;
+            }
+
+            .memory-card.matched {
+                pointer-events: none;
+                cursor: default;
+            }
+
+                .memory-card.matched.player1 .card-back {
+                    box-shadow: 0 0 0 4px #00ff00, inset 0 0 0 3px #fff3cf;
+                    border-color: #00cc00;
+                }
+
+                .memory-card.matched.player2 .card-back {
+                    box-shadow: 0 0 0 4px #ffcc00, inset 0 0 0 3px #fff3cf;
+                    border-color: #cc9900;
+                }
+
+                .memory-card.matched.ai .card-back {
+                    box-shadow: 0 0 0 4px #ffcc00, inset 0 0 0 3px #fff3cf;
+                    border-color: #cc9900;
+                }
+
+            .memory-card.shuffle-jump {
+                animation: shuffleJump 0.5s ease-in-out;
+            }
+
+            .memory-card.shuffle-spin {
+                animation: shuffleSpin 0.4s ease-in-out;
+            }
+
+        @keyframes shuffleJump {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                filter: brightness(1);
+            }
+
+            25% {
+                transform: translateY(-25px) rotate(8deg);
+                filter: brightness(1.4);
+            }
+
+            50% {
+                transform: translateY(0) rotate(-5deg);
+                filter: brightness(1.2);
+            }
+
+            75% {
+                transform: translateY(-15px) rotate(5deg);
+                filter: brightness(1.3);
+            }
+
+            100% {
+                transform: translateY(0) rotate(0deg);
+                filter: brightness(1);
+            }
+        }
+
+        @keyframes shuffleSpin {
+            0% {
+                transform: scale(1) rotate(0deg);
+                filter: brightness(1);
+            }
+
+            50% {
+                transform: scale(1.1) rotate(180deg);
+                filter: brightness(1.5);
+            }
+
+            100% {
+                transform: scale(1) rotate(360deg);
+                filter: brightness(1);
+            }
+        }
+
+        .memory-card.fly-from-center {
+            animation: flyFromCenter 0.4s cubic-bezier(0.34, 1.2, 0.64, 1) forwards;
+        }
+
+        @keyframes flyFromCenter {
+            0% {
+                transform: scale(0);
+                opacity: 0;
+            }
+
+            40% {
+                transform: scale(1.1);
+                opacity: 0.9;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .message-area {
+            margin: 15px 0 10px;
+            font-size: 0.6rem;
+            font-weight: bold;
+            min-height: 75px;
+            background: rgba(0,0,0,0.05);
+            border-radius: 20px;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Press Start 2P', monospace;
+            line-height: 1.4;
+        }
+
+        button {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.6rem;
+            padding: 8px 20px;
+            border-radius: 10px;
+            box-shadow: 4px 4px 0 #0a2a0a;
+            background: #2d5e2c;
+            border: none;
+            color: white;
+            cursor: pointer;
+            transition: 0.05s linear;
+        }
+
+            button:active {
+                transform: translate(2px, 2px);
+                box-shadow: 2px 2px 0 #0a2a0a;
+            }
+
+        .exit-btn {
+            background: #8b5e3c;
+            box-shadow: 4px 4px 0 #5a3a22;
+        }
+
+        .menu-btn {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.75rem;
+            background: #8b5e3c;
+            color: white;
+            padding: 14px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            border: none;
+            box-shadow: 4px 4px 0 #5a3a22;
+            display: inline-block;
+        }
+
+            .menu-btn:active {
+                transform: translate(2px, 2px);
+                box-shadow: 2px 2px 0 #5a3a22;
+            }
+
+        .victory-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            visibility: hidden;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+            .victory-modal.show {
+                visibility: visible;
+                opacity: 1;
+            }
+
+        .victory-content {
+            background: linear-gradient(145deg, #f7f3e0, #e8ddc0);
+            border-radius: 20px;
+            padding: 25px 35px;
+            text-align: center;
+            box-shadow: 8px 8px 0 rgba(0,0,0,0.3);
+            border: 2px solid #8b6940;
+            transform: scale(0.8);
+            transition: transform 0.3s ease;
+            max-width: 400px;
+            width: 85%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .victory-modal.show .victory-content {
+            transform: scale(1);
+        }
+
+        .victory-confetti-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+            border-radius: 20px;
+        }
+
+        .victory-confetti-piece {
+            position: absolute;
+            pointer-events: none;
+            opacity: 0;
+            border-radius: 4px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            top: -50px;
+        }
+
+        @keyframes confettiFall {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0.9;
+            }
+
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        .victory-icon, .victory-title, .victory-stats, .victory-buttons {
+            position: relative;
+            z-index: 2;
+        }
+
+        .victory-icon {
+            font-size: 4rem;
+            margin-bottom: 10px;
+            animation: bounce 0.5s ease;
+        }
+
+        @keyframes bounce {
+            0%,100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-15px);
+            }
+        }
+
+        .victory-title {
+            font-size: 1.2rem;
+            color: #2c5a2e;
+            text-shadow: 3px 3px 0 #d4c9a3;
+            margin-bottom: 15px;
+            font-family: 'Press Start 2P', monospace;
+        }
+
+        .victory-stats {
+            background: #2c2b26;
+            border-radius: 20px;
+            padding: 10px 15px;
+            margin: 15px 0;
+            color: #f9c449;
+            font-size: 0.6rem;
+        }
+
+            .victory-stats p {
+                margin: 5px 0;
+            }
+
+        .victory-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+            .victory-buttons button {
+                font-size: 0.55rem;
+                padding: 8px 15px;
+            }
+
+        #enableAudioBtn {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            z-index: 9999;
+            background: #ff6600;
+            padding: 8px 16px;
+            border-radius: 10px;
+            display: none;
+            font-size: 0.6rem;
+            box-shadow: 4px 4px 0 #cc5500;
+            font-family: 'Press Start 2P', monospace;
+        }
+
+            #enableAudioBtn:active {
+                transform: translate(2px, 2px);
+                box-shadow: 2px 2px 0 #cc5500;
+            }
+
+        @media (max-width: 750px) {
+            .memory-card {
+                width: 65px;
+                height: 65px;
+            }
+
+                .memory-card .card-back {
+                    font-size: 1.8rem;
+                }
+        }
+
+        @media (max-width: 550px) {
+            .memory-card {
+                width: 50px;
+                height: 50px;
+            }
+
+                .memory-card .card-back {
+                    font-size: 1.2rem;
+                }
+
+            .stats div {
+                font-size: 0.5rem;
+                padding: 4px 8px;
+            }
+
+            .timer {
+                font-size: 0.5rem;
+            }
+
+            button {
+                font-size: 0.5rem;
+                padding: 5px 10px;
+            }
+
+            .menu-btn {
+                font-size: 0.7rem;
+                padding: 8px 10px;
+            }
+        }
+
+        /* ===== СТИЛИ ДЛЯ РУБАШЕК (ИЗ ORDER) ===== */
+        .shirt-btn.active {
+            border: 2px solid #ffd700 !important;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+            transform: scale(1.05);
+        }
+
+        .shirt-title-center {
+            text-align: center;
+            margin: 0;
+            margin-bottom: 3px;
+            padding: 2px 0 4px 0;
+            background: rgba(249, 242, 226, 0.5);
+            border-radius: 10px;
+        }
+
+            .shirt-title-center .settings-title {
+                display: block;
+                margin: 0;
+                font-size: 0.85rem;
+            }
+
+        .top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 0;
+        }
+
+            .top-row .menu-btn {
+                flex: 0 0 auto;
+            }
+
+            .top-row .shirt-buttons {
+                display: flex;
+                gap: 10px;
+                flex-wrap: wrap;
+                justify-content: center;
+                flex: 1;
+            }
+
+                .top-row .shirt-buttons .shirt-btn {
+                    font-size: 0.65rem;
+                    padding: 10px 16px;
+                    border-radius: 12px;
+                    cursor: pointer;
+                }
+
+        @media (max-width: 900px) {
+            .top-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+                .top-row .shirt-buttons {
+                    justify-content: center;
+                }
+        }
+    </style>
+</head>
+<body>
+    <button id="enableAudioBtn">🔊 Включить звук</button>
+
+    <div class="game-container">
+        <div class="game-panel">
+            <!-- Пиксельные облачка и узоры -->
+            <div class="cloud-left"></div>
+            <div class="cloud-right"></div>
+            <div class="pixel-corner-tl"></div>
+            <div class="pixel-corner-tr"></div>
+            <div class="pixel-corner-bl"></div>
+            <div class="pixel-corner-br"></div>
+            <div class="pixel-dots"></div>
+
+            <img src="logo.png" alt="Логотип игры" class="game-logo">
+
+            <!-- ЭКРАН НАСТРОЕК МЕМОРИ -->
+            <div id="setupScreen" class="setup-screen">
+                <!-- ===== НАДПИСЬ "ВЫБЕРИ РУБАШКУ" ОТДЕЛЬНО, ПО ЦЕНТРУ, ПОД ЛОГО ===== -->
+                <div class="shirt-title-center">
+                    <div class="settings-title">🎴 ВЫБЕРИ РУБАШКУ 🎴</div>
+                </div>
+
+                <!-- ===== СКИНЫ В ОДНОЙ СТРОКЕ С КНОПКАМИ МЕНЮ ===== -->
+                <div class="top-row">
+                    <button id="exitToMainFromSetupBtn" class="menu-btn" style="background: #8b5e3c;">🏠 ГЛАВНОЕ МЕНЮ</button>
+
+                    <div class="shirt-buttons">
+                        <button class="shirt-btn active" data-shirt="classic" style="background: #8b5e3c; padding: 8px 12px; border-radius: 10px; border: 2px solid #ffd700; font-size: 0.5rem; cursor: pointer;">Классическая</button>
+                        <button class="shirt-btn" data-shirt="blue" style="background: #2a4a7e; padding: 8px 12px; border-radius: 10px; border: 2px solid #fff; font-size: 0.5rem; cursor: pointer;">Синяя</button>
+                        <button class="shirt-btn" data-shirt="red" style="background: #7e2a2a; padding: 8px 12px; border-radius: 10px; border: 2px solid #fff; font-size: 0.5rem; cursor: pointer;">Красная</button>
+                        <button class="shirt-btn" data-shirt="star" style="background: #3a3a3a; padding: 8px 12px; border-radius: 10px; border: 2px solid #fff; font-size: 0.5rem; cursor: pointer;">⭐ Звёздная</button>
+                        <button class="shirt-btn" data-shirt="green" style="background: #2a5a2a; padding: 8px 12px; border-radius: 10px; border: 2px solid #fff; font-size: 0.5rem; cursor: pointer;">Зелёная</button>
+                    </div>
+
+                    <button id="goToOrderFromSetupBtn" class="menu-btn" style="background: #2d5e2c;">🔢 ПОРЯДОК</button>
+                </div>
+
+                <div class="settings-panel">
+                    <div class="settings-title">🎴 ВЫБЕРИ РАЗМЕР ПОЛЯ 🎴</div>
+                    <div style="display: flex; gap: 15px; justify-content: center; margin-bottom: 20px; flex-wrap: wrap;">
+                        <button id="size4x4Btn" class="apply-btn" style="background: #2d5e2c;">4×4 (8 пар)</button>
+                        <button id="size6x6Btn" class="apply-btn" style="background: #8b5e3c;">6×6 (18 пар)</button>
+                        <button id="size8x8Btn" class="apply-btn" style="background: #8b5e3c;">8×8 (32 пары)</button>
+                    </div>
+
+                    <div class="settings-title" style="margin-top: 15px;">🎨 ВЫБЕРИ ТЕМУ 🎨</div>
+                    <div style="display: flex; gap: 12px; justify-content: center; margin-bottom: 20px; flex-wrap: wrap;">
+                        <button id="themeAnimalsBtn" class="apply-btn" style="background: #2d5e2c;">🐶 Животные</button>
+                        <button id="themeTransportBtn" class="apply-btn" style="background: #8b5e3c;">🚗 Транспорт</button>
+                        <button id="themeFoodBtn" class="apply-btn" style="background: #8b5e3c;">🍎 Еда</button>
+                        <button id="themePlantsBtn" class="apply-btn" style="background: #8b5e3c;">🌿 Растения</button>
+                    </div>
+
+                    <div style="margin: 20px 0 15px 0; padding: 10px; background: rgba(212, 201, 163, 0.8); border-radius: 30px;">
+                        <div class="settings-title" style="margin-bottom: 10px;">👥 РЕЖИМ ИГРЫ</div>
+                        <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
+                            <button id="singlePlayerBtn" class="apply-btn" style="background: #2d5e2c;">👤 Один игрок</button>
+                            <button id="twoPlayerBtn" class="apply-btn" style="background: #8b5e3c;">👥 Два игрока</button>
+                            <button id="aiModeBtn" class="apply-btn" style="background: #8b5e3c;">🤖 Против ИИ</button>
+                        </div>
+                    </div>
+
+                    <div id="aiDifficultyBlock" style="display: none;">
+                        <div class="settings-title" style="margin-top: 15px;">🎯 СЛОЖНОСТЬ ИИ</div>
+                        <div style="display: flex; gap: 12px; justify-content: center; margin-bottom: 20px; flex-wrap: wrap;">
+                            <button id="aiEasyBtn" class="apply-btn" style="background: #2d5e2c;">😌 Лёгкая</button>
+                            <button id="aiMediumBtn" class="apply-btn" style="background: #8b5e3c;">🤔 Средняя</button>
+                            <button id="aiHardBtn" class="apply-btn" style="background: #8b5e3c;">😈 Сложная</button>
+                        </div>
+                    </div>
+
+                    <button id="startGameBtn" class="apply-btn">🎮 НАЧАТЬ ИГРУ</button>
+                </div>
+            </div>
+
+            <!-- ИГРОВОЙ ЭКРАН -->
+            <div id="gameScreen" class="game-screen">
+                <div class="stats">
+                    <div id="player1Stat" style="background: #2c2b26;">👤 ИГРОК 1: <span id="player1Score">0</span></div>
+                    <div id="player2Stat" style="display: none; background: #2c2b26;">👥 ИГРОК 2: <span id="player2Score">0</span></div>
+                    <div class="timer">⏱️ ВРЕМЯ: <span id="timerDisplay">00:00</span></div>
+                </div>
+                <div id="gameGrid"></div>
+                <div class="message-area" id="messageArea">💡 Начни игру!</div>
+                <div>
+                    <button id="reshuffleBtn">♻️ Перетасовать карты</button>
+                    <button id="resetBtn">🔄 Новая игра</button>
+                    <button id="backToSetupBtn" class="exit-btn">🎮 МЕНЮ ИГРЫ</button>
+                    <button id="exitToMainBtn" class="exit-btn" style="background: #8b5e3c;">🏠 ГЛАВНОЕ МЕНЮ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="victoryModal" class="victory-modal">
+        <div class="victory-content">
+            <div id="victoryConfettiBg" class="victory-confetti-bg"></div>
+            <div id="victoryIcon" class="victory-icon" style="font-size: 4rem; margin-bottom: 10px;">🏆</div>
+            <div id="victoryTitle" class="victory-title" style="font-size: 1.2rem; color: #2c5a2e; text-shadow: 3px 3px 0 #d4c9a3; margin-bottom: 15px; font-family: 'Press Start 2P', monospace;">ПОБЕДА!</div>
+            <div class="victory-stats" id="victoryStats" style="background: #2c2b26; border-radius: 20px; padding: 10px 15px; margin: 15px 0; color: #f9c449; font-size: 0.6rem;"></div>
+            <div class="victory-buttons" style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+                <button id="victoryNewGameBtn" style="font-size: 0.55rem; padding: 8px 15px;">🔄 Сыграть ещё</button>
+                <button id="victorySettingsBtn" class="exit-btn-modal" style="font-size: 0.55rem; padding: 8px 15px;">🎮 МЕНЮ ИГРЫ</button>
+                <button id="victoryExitToMainBtn" class="exit-btn-modal" style="background: #8b5e3c; font-size: 0.55rem; padding: 8px 15px;">🏠 ГЛАВНОЕ МЕНЮ</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== ПЕРЕМЕННЫЕ ==========
+        let isAnimating = false;
+        let timeoutId = null;
+
+        let memoryConfig = { size: 4, totalPairs: 8 };
+        let memoryTheme = 'animals';
+        let memoryGameMode = 'single';
+        let aiDifficulty = 'easy';
+
+        // ===== РУБАШКИ =====
+        let currentShirt = localStorage.getItem('memoryShirt') || 'classic';
+
+        let memoryCards = [];
+        let memoryFirstIndex = null;
+        let memoryLock = false;
+        let memoryMatched = 0;
+        let memoryGameActive = true;
+        let currentPlayer = 1;
+        let player1Score = 0;
+        let player2Score = 0;
+        let aiMemory = {};
+        let aiTempMemory = {};
+        let aiLastMove = null;
+        let aiTurn = false;
+
+        let timerSeconds = 0;
+        let timerInterval = null;
+        let timerRunning = false;
+
+        let audioContext = null;
+        let soundsEnabled = false;
+
+        const setupScreen = document.getElementById('setupScreen');
+        const gameScreen = document.getElementById('gameScreen');
+        const gameGrid = document.getElementById('gameGrid');
+        const player1Stat = document.getElementById('player1Stat');
+        const player2Stat = document.getElementById('player2Stat');
+        const player1ScoreSpan = document.getElementById('player1Score');
+        const player2ScoreSpan = document.getElementById('player2Score');
+        const messageDiv = document.getElementById('messageArea');
+        const timerDisplaySpan = document.getElementById('timerDisplay');
+        const victoryModal = document.getElementById('victoryModal');
+        const victoryStats = document.getElementById('victoryStats');
+        const victoryNewGameBtn = document.getElementById('victoryNewGameBtn');
+        const victorySettingsBtn = document.getElementById('victorySettingsBtn');
+        const victoryExitToMainBtn = document.getElementById('victoryExitToMainBtn');
+        const reshuffleBtn = document.getElementById('reshuffleBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const backToSetupBtn = document.getElementById('backToSetupBtn');
+        const exitToMainBtn = document.getElementById('exitToMainBtn');
+        const exitToMainFromSetupBtn = document.getElementById('exitToMainFromSetupBtn');
+        const goToOrderFromSetupBtn = document.getElementById('goToOrderFromSetupBtn');
+        const startGameBtn = document.getElementById('startGameBtn');
+        const enableAudioBtn = document.getElementById('enableAudioBtn');
+
+        const size4x4Btn = document.getElementById('size4x4Btn');
+        const size6x6Btn = document.getElementById('size6x6Btn');
+        const size8x8Btn = document.getElementById('size8x8Btn');
+        const themeAnimalsBtn = document.getElementById('themeAnimalsBtn');
+        const themeTransportBtn = document.getElementById('themeTransportBtn');
+        const themeFoodBtn = document.getElementById('themeFoodBtn');
+        const themePlantsBtn = document.getElementById('themePlantsBtn');
+        const singlePlayerBtn = document.getElementById('singlePlayerBtn');
+        const twoPlayerBtn = document.getElementById('twoPlayerBtn');
+        const aiModeBtn = document.getElementById('aiModeBtn');
+        const aiDifficultyBlock = document.getElementById('aiDifficultyBlock');
+        const aiEasyBtn = document.getElementById('aiEasyBtn');
+        const aiMediumBtn = document.getElementById('aiMediumBtn');
+        const aiHardBtn = document.getElementById('aiHardBtn');
+
+        const MEMORY_THEMES = {
+            animals: ['🐶', '🐱', '🐭', '🐹', '🐰', '🦊', '🐻', '🐼', '🐨', '🐯', '🦁', '🐮', '🐷', '🐸', '🐵', '🐔', '🐧', '🐦', '🐴', '🦄', '🐌', '🐝', '🐞', '🦋', '🐙', '🐠', '🐟', '🐬', '🐳', '🦉', '🦇', '🐺'],
+            transport: ['🚗', '🚕', '🚙', '🚌', '🚎', '🏎️', '🚓', '🚑', '🚒', '🚐', '🚚', '🚛', '🚜', '🏍️', '🛵', '🚲', '🛴', '🚀', '🛸', '✈️', '🚁', '🚂', '🚊', '🚢', '⛵', '🛶', '🚤', '🛳️', '🚟', '🚠', '🚡', '🛰️'],
+            food: ['🍎', '🍐', '🍊', '🍋', '🍌', '🍉', '🍇', '🍓', '🫐', '🍒', '🍑', '🥭', '🍍', '🥥', '🥝', '🍅', '🥑', '🥦', '🥒', '🌽', '🥕', '🥔', '🍞', '🥖', '🧀', '🍔', '🍕', '🌮', '🍣', '🍜', '🍦', '🍩'],
+            plants: ['🌵', '🎄', '🌲', '🌳', '🌴', '🌿', '🍀', '🍁', '🍂', '🍃', '🌸', '🌼', '🌻', '🌺', '🌷', '🥀', '🌹', '💐', '🪴', '🌾', '🪵', '🍄', '🌞', '🌈', '⭐', '☁️', '⚡', '❄️', '💧', '🔥', '🌊', '🌋']
+        };
+
+        // ===== ЗВУКИ =====
+        function initAudio() {
+            if (audioContext) return;
+            try {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                soundsEnabled = true;
+                enableAudioBtn.style.display = 'none';
+            } catch (e) { }
+        }
+
+        function playTone(freq, dur, vol = 0.3, type = 'sine') {
+            if (!soundsEnabled || !audioContext) return;
+            try {
+                const now = audioContext.currentTime;
+                const osc = audioContext.createOscillator();
+                const gain = audioContext.createGain();
+                osc.connect(gain);
+                gain.connect(audioContext.destination);
+                osc.frequency.value = freq;
+                osc.type = type;
+                gain.gain.value = vol;
+                osc.start(now);
+                gain.gain.exponentialRampToValueAtTime(0.00001, now + dur);
+                osc.stop(now + dur);
+            } catch (e) { }
+        }
+
+        function playCorrectSound() { playTone(880, 0.2, 0.25, 'sine'); }
+        function playWrongSound() { playTone(130.81, 0.4, 0.35, 'triangle'); }
+        function playShuffleSound() {
+            if (!soundsEnabled || !audioContext) return;
+            try {
+                const now = audioContext.currentTime;
+                const bufferSize = 4096;
+                const buffer = audioContext.createBuffer(1, bufferSize, audioContext.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() - 0.5) * 0.5;
+                const noise = audioContext.createBufferSource();
+                noise.buffer = buffer;
+                const gain = audioContext.createGain();
+                noise.connect(gain);
+                gain.connect(audioContext.destination);
+                gain.gain.value = 0.15;
+                noise.start(now);
+                gain.gain.exponentialRampToValueAtTime(0.00001, now + 0.3);
+                noise.stop(now + 0.3);
+            } catch (e) { }
+        }
+        function playStartMelody() {
+            if (!soundsEnabled || !audioContext) return;
+            const notes = [523.25, 587.33, 659.25];
+            const durs = [0.15, 0.15, 0.25];
+            let time = audioContext.currentTime;
+            notes.forEach((freq, i) => {
+                const osc = audioContext.createOscillator();
+                const gain = audioContext.createGain();
+                osc.connect(gain);
+                gain.connect(audioContext.destination);
+                osc.frequency.value = freq;
+                osc.type = 'sine';
+                gain.gain.value = 0.25;
+                osc.start(time);
+                gain.gain.exponentialRampToValueAtTime(0.00001, time + durs[i]);
+                osc.stop(time + durs[i]);
+                time += durs[i];
+            });
+        }
+        function playVictoryFanfare() {
+            if (!soundsEnabled || !audioContext) return;
+            const notes = [523.25, 587.33, 659.25, 523.25, 587.33, 659.25, 783.99, 880.00];
+            const durs = [0.15, 0.15, 0.15, 0.15, 0.15, 0.15, 0.3, 0.6];
+            let time = audioContext.currentTime;
+            notes.forEach((freq, i) => {
+                const osc = audioContext.createOscillator();
+                const gain = audioContext.createGain();
+                osc.connect(gain);
+                gain.connect(audioContext.destination);
+                osc.frequency.value = freq;
+                osc.type = 'sine';
+                gain.gain.value = 0.3;
+                osc.start(time);
+                gain.gain.exponentialRampToValueAtTime(0.00001, time + durs[i]);
+                osc.stop(time + durs[i]);
+                time += durs[i];
+            });
+        }
+
+        // ===== ТАЙМЕР =====
+        function formatTime(sec) {
+            return `${Math.floor(sec / 60).toString().padStart(2, '0')}:${(sec % 60).toString().padStart(2, '0')}`;
+        }
+        function updateTimerDisplay() { timerDisplaySpan.textContent = formatTime(timerSeconds); }
+        function startTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            timerSeconds = 0;
+            updateTimerDisplay();
+            timerRunning = true;
+            timerInterval = setInterval(() => {
+                if (timerRunning && memoryGameActive && !memoryLock && !isAnimating) {
+                    timerSeconds++;
+                    updateTimerDisplay();
+                }
+            }, 1000);
+        }
+        function stopTimer() {
+            if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+            timerRunning = false;
+        }
+        function resetTimer() {
+            stopTimer();
+            timerSeconds = 0;
+            updateTimerDisplay();
+            if (memoryGameActive && !memoryLock && !isAnimating) startTimer();
+        }
+
+        function startVictoryConfetti() {
+            const container = document.getElementById('victoryConfettiBg');
+            container.innerHTML = '';
+            const colors = ['#FFD700', '#FF6347', '#00CED1', '#FF69B4', '#32CD32', '#FF4500', '#9400D3', '#1E90FF'];
+            for (let i = 0; i < 200; i++) {
+                const piece = document.createElement('div');
+                piece.classList.add('victory-confetti-piece');
+                piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                piece.style.left = Math.random() * 100 + '%';
+                piece.style.width = Math.random() * 12 + 4 + 'px';
+                piece.style.height = Math.random() * 12 + 4 + 'px';
+                piece.style.borderRadius = Math.random() > 0.6 ? '50%' : '2px';
+                piece.style.animation = `confettiFall ${Math.random() * 2 + 1.5}s linear forwards`;
+                piece.style.animationDelay = Math.random() * 2.5 + 's';
+                container.appendChild(piece);
+            }
+            setTimeout(() => { container.innerHTML = ''; }, 5000);
+        }
+
+        function showVictory(type, message) {
+            stopTimer();
+            const victoryIcon = document.getElementById('victoryIcon');
+            const victoryTitle = document.getElementById('victoryTitle');
+
+            if (type === 'win') {
+                victoryIcon.textContent = '🏆';
+                victoryTitle.textContent = 'ПОБЕДА!';
+                victoryTitle.style.color = '#2c5a2e';
+            } else if (type === 'lose') {
+                victoryIcon.textContent = '😢';
+                victoryTitle.textContent = 'ПОПРОБУЙ ЕЩЁ РАЗ!';
+                victoryTitle.style.color = '#8b3a3a';
+            } else {
+                victoryIcon.textContent = '🤝';
+                victoryTitle.textContent = 'НИЧЬЯ!';
+                victoryTitle.style.color = '#2c5a2e';
+            }
+
+            victoryStats.innerHTML = message;
+            victoryModal.classList.add('show');
+            if (type === 'win') {
+                startVictoryConfetti();
+                playCorrectSound();
+            } else {
+                playWrongSound();
+            }
+        }
+
+        function shuffleArray(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // ===== РУБАШКИ =====
+        function setShirt(shirt) {
+            currentShirt = shirt;
+            localStorage.setItem('memoryShirt', shirt);
+
+            document.querySelectorAll('.shirt-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.shirt === shirt);
+                btn.style.border = btn.dataset.shirt === shirt ? '2px solid #ffd700' : '2px solid #fff';
+            });
+
+            applyShirtToCards();
+        }
+
+        function applyShirtToCards() {
+            document.querySelectorAll('.memory-card .card-front').forEach(front => {
+                front.classList.remove('classic', 'blue', 'red', 'star', 'green');
+                front.classList.add(currentShirt);
+            });
+        }
+
+        function initMemoryCards() {
+            let themeSet = MEMORY_THEMES[memoryTheme];
+            let emojis = [...themeSet];
+            while (emojis.length < memoryConfig.totalPairs) emojis = emojis.concat(themeSet);
+            emojis = emojis.slice(0, memoryConfig.totalPairs);
+            let cards = [...emojis, ...emojis];
+            cards = shuffleArray(cards);
+            return cards.map((val, idx) => ({ id: idx, value: val, flipped: false, matched: false, matchedBy: null, element: null }));
+        }
+
+        function buildMemoryGrid() {
+            gameGrid.innerHTML = '';
+            gameGrid.className = 'memory-grid';
+            const size = memoryConfig.size;
+            let cardSize = 85;
+            if (size === 8) cardSize = 75;
+            gameGrid.style.gridTemplateColumns = `repeat(${size}, minmax(${cardSize}px, 85px))`;
+            memoryCards.forEach(card => {
+                const cardDiv = document.createElement('div');
+                cardDiv.className = 'memory-card';
+                if (card.flipped) cardDiv.classList.add('flipped');
+                if (card.matched) {
+                    cardDiv.classList.add('matched');
+                    if (card.matchedBy === 1) cardDiv.classList.add('player1');
+                    else if (card.matchedBy === 2) cardDiv.classList.add('player2');
+                    else if (card.matchedBy === 'ai') cardDiv.classList.add('ai');
+                }
+                const inner = document.createElement('div');
+                inner.className = 'card-inner';
+                const front = document.createElement('div');
+                front.className = 'card-front ' + currentShirt;
+                front.textContent = '?';
+                const back = document.createElement('div');
+                back.className = 'card-back';
+                back.textContent = card.value;
+                inner.appendChild(front);
+                inner.appendChild(back);
+                cardDiv.appendChild(inner);
+                cardDiv.addEventListener('click', () => onMemoryCardClick(card.id));
+                card.element = cardDiv;
+                gameGrid.appendChild(cardDiv);
+            });
+        }
+
+        function updateUI() {
+            if (memoryGameMode === 'single') {
+                player1Stat.style.display = 'flex';
+                player2Stat.style.display = 'none';
+                player1ScoreSpan.textContent = memoryMatched;
+            } else {
+                player1Stat.style.display = 'flex';
+                player2Stat.style.display = 'flex';
+                player1ScoreSpan.textContent = player1Score;
+                player2ScoreSpan.textContent = player2Score;
+            }
+        }
+
+        function checkVictory() {
+            if (memoryMatched >= memoryConfig.totalPairs) {
+                if (memoryGameMode === 'single') {
+                    showVictory('win', `<p>🎉 ПОБЕДА!</p><p>🎴 Найдено пар: ${memoryMatched}</p><p>⏱️ Время: ${formatTime(timerSeconds)}</p>`);
+                } else if (memoryGameMode === 'two') {
+                    let winnerMsg = '';
+                    let winnerType = 'win';
+                    if (player1Score > player2Score) {
+                        winnerMsg = '<p>🏆 ПОБЕДА ИГРОКА 1! 🏆</p>';
+                        winnerType = 'win';
+                    } else if (player2Score > player1Score) {
+                        winnerMsg = '<p>🏆 ПОБЕДА ИГРОКА 2! 🏆</p>';
+                        winnerType = 'win';
+                    } else {
+                        winnerMsg = '<p>🤝 НИЧЬЯ!</p>';
+                        winnerType = 'draw';
+                    }
+                    showVictory(winnerType, `${winnerMsg}<p>🎴 Счёт: ${player1Score} : ${player2Score}</p><p>⏱️ Время: ${formatTime(timerSeconds)}</p>`);
+                } else if (memoryGameMode === 'ai') {
+                    if (player1Score > player2Score) {
+                        showVictory('win', `<p>🎉 ПОБЕДА!</p><p>🎴 Счёт: ${player1Score} : ${player2Score}</p><p>⏱️ Время: ${formatTime(timerSeconds)}</p>`);
+                    } else if (player2Score > player1Score) {
+                        showVictory('lose', `<p>😢 ПОПРОБУЙ ЕЩЁ РАЗ!</p><p>🤖 ПОБЕДА ИИ! 🤖</p><p>🎴 Счёт: ${player1Score} : ${player2Score}</p><p>⏱️ Время: ${formatTime(timerSeconds)}</p>`);
+                    } else {
+                        showVictory('draw', `<p>🤝 НИЧЬЯ!</p><p>🎴 Счёт: ${player1Score} : ${player2Score}</p><p>⏱️ Время: ${formatTime(timerSeconds)}</p>`);
+                    }
+                }
+                memoryGameActive = false;
+            }
+        }
+
+        function addPointToPlayer(player) {
+            if (memoryGameMode === 'single') {
+                updateUI();
+                checkVictory();
+            } else if (memoryGameMode === 'two') {
+                if (player === 1) player1Score++;
+                else player2Score++;
+                updateUI();
+                checkVictory();
+            } else if (memoryGameMode === 'ai') {
+                if (player === 1) player1Score++;
+                else player2Score++;
+                updateUI();
+                checkVictory();
+            }
+        }
+
+        function onMemoryCardClick(id) {
+            if (!memoryGameActive || memoryLock) return;
+            if (memoryGameMode === 'ai' && aiTurn) return;
+
+            const card = memoryCards[id];
+            if (card.matched || card.flipped) return;
+
+            card.flipped = true;
+            if (card.element) card.element.classList.add('flipped');
+
+            if (memoryFirstIndex === null) {
+                memoryFirstIndex = id;
+                return;
+            }
+
+            const firstCard = memoryCards[memoryFirstIndex];
+            const secondCard = card;
+            memoryLock = true;
+
+            if (firstCard.value === secondCard.value) {
+                playCorrectSound();
+                firstCard.matched = true;
+                secondCard.matched = true;
+                memoryMatched++;
+
+                if (memoryGameMode === 'single') {
+                    firstCard.matchedBy = 1;
+                    secondCard.matchedBy = 1;
+                    if (firstCard.element) firstCard.element.classList.add('matched', 'player1');
+                    if (secondCard.element) secondCard.element.classList.add('matched', 'player1');
+                    addPointToPlayer(1);
+                } else if (memoryGameMode === 'two') {
+                    firstCard.matchedBy = currentPlayer;
+                    secondCard.matchedBy = currentPlayer;
+                    if (firstCard.element) {
+                        firstCard.element.classList.add('matched');
+                        if (currentPlayer === 1) firstCard.element.classList.add('player1');
+                        else firstCard.element.classList.add('player2');
+                    }
+                    if (secondCard.element) {
+                        secondCard.element.classList.add('matched');
+                        if (currentPlayer === 1) secondCard.element.classList.add('player1');
+                        else secondCard.element.classList.add('player2');
+                    }
+                    addPointToPlayer(currentPlayer);
+                    if (memoryMatched < memoryConfig.totalPairs) {
+                        messageDiv.innerHTML = `👥 Игрок ${currentPlayer} нашёл пару! Ходит снова!`;
+                    }
+                } else if (memoryGameMode === 'ai') {
+                    if (currentPlayer === 1) {
+                        firstCard.matchedBy = 1;
+                        secondCard.matchedBy = 1;
+                        if (firstCard.element) firstCard.element.classList.add('matched', 'player1');
+                        if (secondCard.element) secondCard.element.classList.add('matched', 'player1');
+                    } else {
+                        firstCard.matchedBy = 'ai';
+                        secondCard.matchedBy = 'ai';
+                        if (firstCard.element) firstCard.element.classList.add('matched', 'ai');
+                        if (secondCard.element) secondCard.element.classList.add('matched', 'ai');
+                    }
+                    addPointToPlayer(currentPlayer);
+                    if (memoryMatched < memoryConfig.totalPairs) {
+                        if (currentPlayer === 1) {
+                            messageDiv.innerHTML = `👤 Ты нашёл пару! Ходи снова!`;
+                        } else {
+                            messageDiv.innerHTML = `🤖 ИИ нашёл пару! Ходит снова!`;
+                            setTimeout(() => { if (aiTurn && memoryGameActive) aiMove(); }, 500);
+                        }
+                    }
+                }
+
+                memoryFirstIndex = null;
+                memoryLock = false;
+            } else {
+                playWrongSound();
+                setTimeout(() => {
+                    firstCard.flipped = false;
+                    secondCard.flipped = false;
+                    if (firstCard.element) firstCard.element.classList.remove('flipped');
+                    if (secondCard.element) secondCard.element.classList.remove('flipped');
+                    memoryFirstIndex = null;
+                    memoryLock = false;
+
+                    if (memoryGameMode === 'two') {
+                        currentPlayer = currentPlayer === 1 ? 2 : 1;
+                        messageDiv.innerHTML = `👥 Ход ИГРОКА ${currentPlayer}! Найди пару!`;
+                    } else if (memoryGameMode === 'ai') {
+                        if (currentPlayer === 1) {
+                            currentPlayer = 2;
+                            aiTurn = true;
+                            messageDiv.innerHTML = `🤖 Ход ИИ...`;
+                            setTimeout(() => aiMove(), 800);
+                        } else {
+                            currentPlayer = 1;
+                            aiTurn = false;
+                            messageDiv.innerHTML = `🤖 ИИ ошибся! Твой ход!`;
+                        }
+                    }
+                }, 800);
+            }
+        }
+
+        // ===== ИИ =====
+        function aiMove() {
+            if (!memoryGameActive || memoryLock || !aiTurn) return;
+
+            let thinkTime = 500;
+            if (aiDifficulty === 'easy') thinkTime = 900;
+            else if (aiDifficulty === 'medium') thinkTime = 600;
+            else thinkTime = 400;
+
+            if (aiDifficulty === 'easy') {
+                let available = [];
+                for (let i = 0; i < memoryCards.length; i++) {
+                    if (!memoryCards[i].matched && !memoryCards[i].flipped) {
+                        available.push(i);
+                    }
+                }
+                if (available.length < 2) return;
+
+                for (let i = available.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [available[i], available[j]] = [available[j], available[i]];
+                }
+
+                setTimeout(() => {
+                    if (aiTurn && memoryGameActive) {
+                        aiOpenPair(available[0], available[1]);
+                    }
+                }, thinkTime);
+                return;
+            }
+
+            if (aiDifficulty === 'medium') {
+                if (aiLastMove && (Date.now() - aiLastMove > 3000)) {
+                    aiTempMemory = {};
+                }
+                aiLastMove = Date.now();
+
+                for (let i = 0; i < memoryCards.length; i++) {
+                    if (!memoryCards[i].matched && !memoryCards[i].flipped && aiTempMemory[i]) {
+                        for (let j = i + 1; j < memoryCards.length; j++) {
+                            if (!memoryCards[j].matched && !memoryCards[j].flipped && aiTempMemory[j] && aiTempMemory[i] === aiTempMemory[j]) {
+                                setTimeout(() => {
+                                    if (aiTurn && memoryGameActive) {
+                                        aiOpenPair(i, j);
+                                    }
+                                }, thinkTime);
+                                return;
+                            }
+                        }
+                    }
+                }
+
+                for (let i = 0; i < memoryCards.length; i++) {
+                    if (!memoryCards[i].matched && !memoryCards[i].flipped && aiTempMemory[i]) {
+                        for (let j = 0; j < memoryCards.length; j++) {
+                            if (i !== j && !memoryCards[j].matched && !memoryCards[j].flipped && !aiTempMemory[j] && memoryCards[i].value === memoryCards[j].value) {
+                                setTimeout(() => {
+                                    if (aiTurn && memoryGameActive) {
+                                        aiOpenPair(i, j);
+                                    }
+                                }, thinkTime);
+                                return;
+                            }
+                        }
+                    }
+                }
+
+                let available = [];
+                for (let i = 0; i < memoryCards.length; i++) {
+                    if (!memoryCards[i].matched && !memoryCards[i].flipped) {
+                        available.push(i);
+                    }
+                }
+                if (available.length < 2) return;
+
+                for (let i = available.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [available[i], available[j]] = [available[j], available[i]];
+                }
+
+                setTimeout(() => {
+                    if (aiTurn && memoryGameActive) {
+                        aiOpenPair(available[0], available[1]);
+                    }
+                }, thinkTime);
+                return;
+            }
+
+            // СЛОЖНЫЙ ИИ
+            for (let i = 0; i < memoryCards.length; i++) {
+                if (!memoryCards[i].matched && !memoryCards[i].flipped && aiMemory[i]) {
+                    for (let j = i + 1; j < memoryCards.length; j++) {
+                        if (!memoryCards[j].matched && !memoryCards[j].flipped && aiMemory[j] && aiMemory[i] === aiMemory[j]) {
+                            setTimeout(() => {
+                                if (aiTurn && memoryGameActive) {
+                                    aiOpenPair(i, j);
+                                }
+                            }, thinkTime);
+                            return;
+                        }
+                    }
+                }
+            }
+
+            for (let i = 0; i < memoryCards.length; i++) {
+                if (!memoryCards[i].matched && !memoryCards[i].flipped && aiMemory[i]) {
+                    for (let j = 0; j < memoryCards.length; j++) {
+                        if (i !== j && !memoryCards[j].matched && !memoryCards[j].flipped && !aiMemory[j] && memoryCards[i].value === memoryCards[j].value) {
+                            setTimeout(() => {
+                                if (aiTurn && memoryGameActive) {
+                                    aiOpenPair(i, j);
+                                }
+                            }, thinkTime);
+                            return;
+                        }
+                    }
+                }
+            }
+
+            let available = [];
+            for (let i = 0; i < memoryCards.length; i++) {
+                if (!memoryCards[i].matched && !memoryCards[i].flipped) {
+                    available.push(i);
+                }
+            }
+            if (available.length < 2) return;
+
+            for (let i = available.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [available[i], available[j]] = [available[j], available[i]];
+            }
+
+            setTimeout(() => {
+                if (aiTurn && memoryGameActive) {
+                    aiOpenPair(available[0], available[1]);
+                }
+            }, thinkTime);
+        }
+
+        function aiOpenPair(id1, id2) {
+            if (!memoryGameActive || memoryLock) return;
+
+            const card1 = memoryCards[id1];
+            if (card1.matched || card1.flipped) return;
+
+            if (aiDifficulty === 'easy') {
+                // не запоминаем
+            } else if (aiDifficulty === 'medium') {
+                aiTempMemory[id1] = card1.value;
+            } else {
+                aiMemory[id1] = card1.value;
+            }
+
+            card1.flipped = true;
+            if (card1.element) card1.element.classList.add('flipped');
+
+            setTimeout(() => {
+                if (!memoryGameActive || memoryLock) return;
+
+                const card2 = memoryCards[id2];
+                if (card2.matched || card2.flipped) return;
+
+                if (aiDifficulty === 'easy') {
+                    // не запоминаем
+                } else if (aiDifficulty === 'medium') {
+                    aiTempMemory[id2] = card2.value;
+                } else {
+                    aiMemory[id2] = card2.value;
+                }
+
+                card2.flipped = true;
+                if (card2.element) card2.element.classList.add('flipped');
+
+                memoryLock = true;
+
+                if (card1.value === card2.value) {
+                    playCorrectSound();
+                    card1.matched = true;
+                    card2.matched = true;
+                    card1.matchedBy = 'ai';
+                    card2.matchedBy = 'ai';
+                    if (card1.element) card1.element.classList.add('matched', 'ai');
+                    if (card2.element) card2.element.classList.add('matched', 'ai');
+                    memoryMatched++;
+                    player2Score++;
+                    updateUI();
+                    memoryFirstIndex = null;
+                    memoryLock = false;
+
+                    if (memoryMatched >= memoryConfig.totalPairs) {
+                        checkVictory();
+                    } else {
+                        messageDiv.innerHTML = `🤖 ИИ нашёл пару! Ходит снова!`;
+                        setTimeout(() => { if (aiTurn && memoryGameActive) aiMove(); }, 500);
+                    }
+                } else {
+                    playWrongSound();
+                    setTimeout(() => {
+                        card1.flipped = false;
+                        card2.flipped = false;
+                        if (card1.element) card1.element.classList.remove('flipped');
+                        if (card2.element) card2.element.classList.remove('flipped');
+                        memoryFirstIndex = null;
+                        memoryLock = false;
+                        aiTurn = false;
+                        currentPlayer = 1;
+                        messageDiv.innerHTML = `🤖 ИИ ошибся! Твой ход!`;
+
+                        if (aiDifficulty === 'medium') {
+                            aiTempMemory = {};
+                            aiLastMove = null;
+                        }
+                    }, 800);
+                }
+            }, 350);
+        }
+
+        async function animateDeal() {
+            const cards = document.querySelectorAll('#gameGrid .memory-card');
+            if (cards.length === 0) return;
+            for (let i = 0; i < cards.length; i++) {
+                cards[i].style.opacity = '0';
+                cards[i].style.transform = 'scale(0)';
+                cards[i].style.transition = 'none';
+            }
+            await new Promise(r => setTimeout(r, 10));
+            for (let i = 0; i < cards.length; i++) {
+                cards[i].style.transition = 'all 0.4s cubic-bezier(0.34, 1.2, 0.64, 1)';
+                cards[i].style.opacity = '1';
+                cards[i].style.transform = 'scale(1)';
+                cards[i].classList.add('fly-from-center');
+                await new Promise(r => setTimeout(r, 55));
+            }
+            await new Promise(r => setTimeout(r, 400));
+            cards.forEach(c => c.classList.remove('fly-from-center'));
+        }
+
+        async function animateShuffle() {
+            const cards = document.querySelectorAll('#gameGrid .memory-card');
+            if (cards.length === 0) return;
+            cards.forEach(c => c.classList.add('shuffle-jump'));
+            await new Promise(r => setTimeout(r, 500));
+            cards.forEach(c => c.classList.remove('shuffle-jump'));
+            cards.forEach(c => c.classList.add('shuffle-spin'));
+            await new Promise(r => setTimeout(r, 400));
+            cards.forEach(c => c.classList.remove('shuffle-spin'));
+        }
+
+        async function startMemoryGame() {
+            if (timeoutId) clearTimeout(timeoutId);
+
+            isAnimating = true;
+            memoryGameActive = false;
+
+            aiMemory = {};
+            aiTempMemory = {};
+            aiLastMove = null;
+            aiTurn = false;
+            currentPlayer = 1;
+            player1Score = 0;
+            player2Score = 0;
+            memoryFirstIndex = null;
+            memoryLock = false;
+            memoryMatched = 0;
+
+            memoryCards = initMemoryCards();
+            updateUI();
+            buildMemoryGrid();
+
+            await animateDeal();
+
+            memoryGameActive = true;
+            isAnimating = false;
+            resetTimer();
+            playStartMelody();
+
+            let themeName = memoryTheme === 'animals' ? 'Животные' : (memoryTheme === 'transport' ? 'Транспорт' : (memoryTheme === 'food' ? 'Еда' : 'Растения'));
+
+            if (memoryGameMode === 'single') {
+                messageDiv.innerHTML = `🎴 Найди пары! Тема: ${themeName}, поле ${memoryConfig.size}×${memoryConfig.size}`;
+            } else if (memoryGameMode === 'two') {
+                messageDiv.innerHTML = `👥 Два игрока! Тема: ${themeName}, поле ${memoryConfig.size}×${memoryConfig.size}. Ход ИГРОКА 1!`;
+            } else {
+                let difficultyText = aiDifficulty === 'easy' ? 'Лёгкая' : (aiDifficulty === 'medium' ? 'Средняя' : 'Сложная');
+                messageDiv.innerHTML = `🤖 Против ИИ (${difficultyText})! Тема: ${themeName}, поле ${memoryConfig.size}×${memoryConfig.size}. Твой ход!`;
+            }
+        }
+
+        async function reshuffleMemory() {
+            if (memoryLock || isAnimating) return;
+            isAnimating = true;
+            memoryGameActive = false;
+            playShuffleSound();
+
+            let themeSet = MEMORY_THEMES[memoryTheme];
+            let emojis = [...themeSet];
+            while (emojis.length < memoryConfig.totalPairs) emojis = emojis.concat(themeSet);
+            emojis = emojis.slice(0, memoryConfig.totalPairs);
+            let newCards = [...emojis, ...emojis];
+            newCards = shuffleArray(newCards);
+
+            for (let i = 0; i < memoryCards.length; i++) {
+                memoryCards[i].value = newCards[i];
+                memoryCards[i].flipped = false;
+                memoryCards[i].matched = false;
+                memoryCards[i].matchedBy = null;
+                if (memoryCards[i].element) {
+                    const backDiv = memoryCards[i].element.querySelector('.card-back');
+                    if (backDiv) backDiv.textContent = newCards[i];
+                    memoryCards[i].element.classList.remove('flipped', 'matched', 'player1', 'player2', 'ai');
+                }
+            }
+
+            memoryFirstIndex = null;
+            memoryLock = false;
+            memoryMatched = 0;
+            player1Score = 0;
+            player2Score = 0;
+            aiMemory = {};
+            aiTempMemory = {};
+            aiLastMove = null;
+            if (memoryGameMode === 'ai') aiTurn = false;
+            currentPlayer = 1;
+            updateUI();
+
+            await animateShuffle();
+
+            memoryGameActive = true;
+            isAnimating = false;
+            resetTimer();
+
+            let themeName = memoryTheme === 'animals' ? 'Животные' : (memoryTheme === 'transport' ? 'Транспорт' : (memoryTheme === 'food' ? 'Еда' : 'Растения'));
+            if (memoryGameMode === 'single') {
+                messageDiv.innerHTML = `🃏 Карты перетасованы! Тема: ${themeName}`;
+            } else if (memoryGameMode === 'two') {
+                messageDiv.innerHTML = `🃏 Карты перетасованы! Ход ИГРОКА 1!`;
+            } else {
+                messageDiv.innerHTML = `🃏 Карты перетасованы! Твой ход!`;
+            }
+        }
+
+        function setMemorySize(size) {
+            memoryConfig = size === 4 ? { size: 4, totalPairs: 8 } : (size === 6 ? { size: 6, totalPairs: 18 } : { size: 8, totalPairs: 32 });
+            size4x4Btn.style.background = size === 4 ? '#2d5e2c' : '#8b5e3c';
+            size6x6Btn.style.background = size === 6 ? '#2d5e2c' : '#8b5e3c';
+            size8x8Btn.style.background = size === 8 ? '#2d5e2c' : '#8b5e3c';
+        }
+
+        function setMemoryTheme(theme) {
+            memoryTheme = theme;
+            themeAnimalsBtn.style.background = theme === 'animals' ? '#2d5e2c' : '#8b5e3c';
+            themeTransportBtn.style.background = theme === 'transport' ? '#2d5e2c' : '#8b5e3c';
+            themeFoodBtn.style.background = theme === 'food' ? '#2d5e2c' : '#8b5e3c';
+            themePlantsBtn.style.background = theme === 'plants' ? '#2d5e2c' : '#8b5e3c';
+        }
+
+        function setMemoryGameMode(mode) {
+            memoryGameMode = mode;
+            singlePlayerBtn.style.background = mode === 'single' ? '#2d5e2c' : '#8b5e3c';
+            twoPlayerBtn.style.background = mode === 'two' ? '#2d5e2c' : '#8b5e3c';
+            aiModeBtn.style.background = mode === 'ai' ? '#2d5e2c' : '#8b5e3c';
+            aiDifficultyBlock.style.display = mode === 'ai' ? 'block' : 'none';
+        }
+
+        function setMemoryAIDifficulty(diff) {
+            aiDifficulty = diff;
+            aiEasyBtn.style.background = diff === 'easy' ? '#2d5e2c' : '#8b5e3c';
+            aiMediumBtn.style.background = diff === 'medium' ? '#2d5e2c' : '#8b5e3c';
+            aiHardBtn.style.background = diff === 'hard' ? '#2d5e2c' : '#8b5e3c';
+        }
+
+        function goToSetup() {
+            if (isAnimating) return;
+            if (timeoutId) clearTimeout(timeoutId);
+            stopTimer();
+            victoryModal.classList.remove('show');
+            gameScreen.classList.remove('active');
+            setupScreen.classList.remove('hidden');
+            memoryGameActive = false;
+        }
+
+        function exitToMainMenu() {
+            if (isAnimating) return;
+            if (timeoutId) clearTimeout(timeoutId);
+            stopTimer();
+            victoryModal.classList.remove('show');
+            window.location.href = 'index.html';
+        }
+
+        function goToOrder() {
+            if (isAnimating) return;
+            if (timeoutId) clearTimeout(timeoutId);
+            stopTimer();
+            victoryModal.classList.remove('show');
+            window.location.href = 'order.html';
+        }
+
+        // ===== ОБРАБОТЧИКИ =====
+        size4x4Btn.addEventListener('click', () => setMemorySize(4));
+        size6x6Btn.addEventListener('click', () => setMemorySize(6));
+        size8x8Btn.addEventListener('click', () => setMemorySize(8));
+        themeAnimalsBtn.addEventListener('click', () => setMemoryTheme('animals'));
+        themeTransportBtn.addEventListener('click', () => setMemoryTheme('transport'));
+        themeFoodBtn.addEventListener('click', () => setMemoryTheme('food'));
+        themePlantsBtn.addEventListener('click', () => setMemoryTheme('plants'));
+        singlePlayerBtn.addEventListener('click', () => setMemoryGameMode('single'));
+        twoPlayerBtn.addEventListener('click', () => setMemoryGameMode('two'));
+        aiModeBtn.addEventListener('click', () => setMemoryGameMode('ai'));
+        aiEasyBtn.addEventListener('click', () => setMemoryAIDifficulty('easy'));
+        aiMediumBtn.addEventListener('click', () => setMemoryAIDifficulty('medium'));
+        aiHardBtn.addEventListener('click', () => setMemoryAIDifficulty('hard'));
+
+        startGameBtn.addEventListener('click', () => {
+            setupScreen.classList.add('hidden');
+            gameScreen.classList.add('active');
+            startMemoryGame();
+        });
+
+        reshuffleBtn.addEventListener('click', () => reshuffleMemory());
+        resetBtn.addEventListener('click', () => startMemoryGame());
+        backToSetupBtn.addEventListener('click', goToSetup);
+        exitToMainBtn.addEventListener('click', exitToMainMenu);
+        exitToMainFromSetupBtn.addEventListener('click', exitToMainMenu);
+        goToOrderFromSetupBtn.addEventListener('click', goToOrder);
+
+        victoryNewGameBtn.addEventListener('click', () => {
+            victoryModal.classList.remove('show');
+            startMemoryGame();
+            gameScreen.classList.add('active');
+            setupScreen.classList.add('hidden');
+        });
+
+        victorySettingsBtn.addEventListener('click', () => {
+            victoryModal.classList.remove('show');
+            goToSetup();
+        });
+
+        victoryExitToMainBtn.addEventListener('click', () => {
+            victoryModal.classList.remove('show');
+            exitToMainMenu();
+        });
+
+        enableAudioBtn.addEventListener('click', () => {
+            initAudio();
+            enableAudioBtn.style.display = 'none';
+        });
+
+        const audioBtns = [startGameBtn, reshuffleBtn, resetBtn, backToSetupBtn, exitToMainBtn, exitToMainFromSetupBtn, goToOrderFromSetupBtn];
+        audioBtns.forEach(btn => {
+            if (btn) btn.addEventListener('click', () => { if (!soundsEnabled) initAudio(); });
+        });
+
+        // ===== РУБАШКИ - ОБРАБОТЧИКИ =====
+        document.querySelectorAll('.shirt-btn').forEach(btn => {
+            btn.addEventListener('click', () => setShirt(btn.dataset.shirt));
+            if (btn.dataset.shirt === currentShirt) {
+                btn.classList.add('active');
+                btn.style.border = '2px solid #ffd700';
+            } else {
+                btn.style.border = '2px solid #fff';
+            }
+        });
+
+        setMemorySize(4);
+        setMemoryTheme('animals');
+        setMemoryGameMode('single');
+    </script>
+    
+</body>
+</html>
